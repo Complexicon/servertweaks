@@ -4,7 +4,6 @@ import java.util.Arrays;
 
 import org.bukkit.GameMode;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Firework;
@@ -19,41 +18,39 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 
-import dev.cmplx.servertweaks.ItemStackBuilder;
-import dev.cmplx.servertweaks.LoreUtil;
-import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
 import dev.cmplx.servertweaks.i18n;
 import dev.cmplx.servertweaks.commands.DebugItemsCommand;
+import dev.cmplx.servertweaks.utils.ItemStackBuilder;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.LoreUtil;
+import dev.cmplx.servertweaks.utils.Persistent;
+import dev.cmplx.servertweaks.utils.Util;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 
 public class RefillableRocket implements Listener {
 
-	public static NamespacedKey refillable_rocket = new NamespacedKey(Main.pluginRef, "refillable_rocket");
-	static NamespacedKey refillable_rocket_charges = new NamespacedKey(Main.pluginRef, "refillable_rocket_charges");
-
 	public static ItemStack refillableRocket = new ItemStackBuilder(Material.FIREWORK_ROCKET)
-			.setName(i18n.ITEM_REFILLABLE_ROCKET.fmt()).setPersistent(refillable_rocket, true).build();
+			.setName(i18n.ITEM_REFILLABLE_ROCKET.fmt()).setPersistent(Keys.REFILLABLE_ROCKET, true).build();
 	static {
 		var m = refillableRocket.getItemMeta();
 		m.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
 		m.setMaxStackSize(1);
 		m.setLore(Arrays.asList(i18n.ROCKET_CHARGES_REMAINING.fmt(i18n.param("charges", "0"))));
-		Util.setPersistent(m, refillable_rocket_charges, 0);
+		Persistent.set(m, Keys.REFILLABLE_ROCKET_CHARGES, 0);
 		refillableRocket.setItemMeta(m);
 
 		DebugItemsCommand.DebugItems.add(refillableRocket);
 	}
 
 	int getCharge(ItemStack s) {
-		return Util.getPersistentInt(s.getItemMeta(), refillable_rocket_charges);
+		return Persistent.getInt(s.getItemMeta(), Keys.REFILLABLE_ROCKET_CHARGES);
 	}
 
 	void setCharge(Player p, ItemStack s, int charge) {
 		
 		var m = s.getItemMeta();
-		Util.setPersistent(m, refillable_rocket_charges, charge);
+		Persistent.set(m, Keys.REFILLABLE_ROCKET_CHARGES, charge);
 		s.setItemMeta(m);
 
 		var newChargesLore = i18n.ROCKET_CHARGES_REMAINING.fmt(i18n.param("charges", charge));
@@ -82,7 +79,7 @@ public class RefillableRocket implements Listener {
 		if (e.getItem().getType() != Material.FIREWORK_ROCKET)
 			return;
 
-		if (!Util.getPersistentBool(e.getItem().getItemMeta(), refillable_rocket))
+		if (!Persistent.getBool(e.getItem().getItemMeta(), Keys.REFILLABLE_ROCKET))
 			return;
 
 		if (e.getHand() != EquipmentSlot.HAND)
@@ -114,7 +111,7 @@ public class RefillableRocket implements Listener {
 		if (e.getEntity() instanceof Firework firework && firework.getShooter() instanceof Player p) {
 			var rocketItem = Util.getMetadata(p, "last_interacted_rocket", ItemStack.class);
 
-			if (!Util.getPersistentBool(rocketItem.getItemMeta(), refillable_rocket))
+			if (!Persistent.getBool(rocketItem.getItemMeta(), Keys.REFILLABLE_ROCKET))
 				return;
 
 			if (!p.isGliding()) {

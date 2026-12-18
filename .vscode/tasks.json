@@ -1,25 +1,21 @@
 {
+	"version": "2.0.0",
 	"tasks": [
 		{
-			"args": [
-				"test"
-			],
-			"command": "G:\\Path Folder\\yoko.exe",
-			"isBackground": true,
 			"label": "build and run",
+			"type": "shell",
+			"command": "/home/pleer/go/packages/bin/paperkit",
+			"args": ["test"],
+			"isBackground": true,
 			"problemMatcher": {
+				"owner": "custom",
+				"pattern": { "regexp": "__________" },
 				"background": {
 					"activeOnStart": true,
 					"beginsPattern": "^building plugin\\.\\.\\.$",
 					"endsPattern": "^Listening for transport dt_socket at address: 5005$"
-				},
-				"owner": "custom",
-				"pattern": {
-					"regexp": "__________"
 				}
-			},
-			"type": "shell"
+			}
 		}
-	],
-	"version": "2.0.0"
+	]
 }

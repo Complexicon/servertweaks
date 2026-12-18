@@ -1,5 +1,7 @@
 package dev.cmplx.servertweaks;
 
+import dev.cmplx.servertweaks.utils.Util;
+
 public enum i18n {
 
 	/*

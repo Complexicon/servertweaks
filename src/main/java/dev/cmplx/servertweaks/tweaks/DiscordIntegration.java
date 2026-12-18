@@ -31,7 +31,7 @@ import com.google.gson.JsonPrimitive;
 import dev.cmplx.servertweaks.Config;
 import dev.cmplx.servertweaks.Log;
 import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class DiscordIntegration implements Listener, WebSocket.Listener, Runnable {
 

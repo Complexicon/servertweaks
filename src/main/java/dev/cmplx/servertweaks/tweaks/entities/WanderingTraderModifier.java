@@ -11,8 +11,8 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.inventory.MerchantRecipe;
 
 import dev.cmplx.servertweaks.Config;
-import dev.cmplx.servertweaks.ItemStackBuilder;
 import dev.cmplx.servertweaks.tweaks.items.TimberEnchant;
+import dev.cmplx.servertweaks.utils.ItemStackBuilder;
 
 public class WanderingTraderModifier implements Listener {
 

@@ -55,9 +55,10 @@ public class LibrarianHelper implements Listener {
 
         // Otherwise, format with the Roman numeral level
         return formatEnchantmentName(enchantment) + " " + toRoman(level);
-    }
+    } 
 
-    private static String formatEnchantmentName(Enchantment enchantment) {
+    @SuppressWarnings("deprecation")
+	private static String formatEnchantmentName(Enchantment enchantment) {
         String name = enchantment.getKey().getKey();
         name = name.replace("_", " ").toLowerCase();
         name = name.substring(0, 1).toUpperCase() + name.substring(1);

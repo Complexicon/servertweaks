@@ -7,8 +7,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import dev.cmplx.servertweaks.InventoryGUI;
-import dev.cmplx.servertweaks.Util;
+import dev.cmplx.servertweaks.utils.InventoryGUI;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class TestCommand  implements CommandExecutor {
 

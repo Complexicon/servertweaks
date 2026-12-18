@@ -12,7 +12,6 @@ import javax.imageio.ImageIO;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -30,14 +29,13 @@ import com.google.gson.reflect.TypeToken;
 
 import dev.cmplx.servertweaks.Log;
 import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.Persistent;
 
 public class PictureMap implements Listener {
 
 	static final Gson gson = new Gson();
-	static final NamespacedKey picture_maps = new NamespacedKey(Main.pluginRef, "picture_maps");
-	static final Type pictureMapTableType = new TypeToken<Map<Integer, String>>() {
-	}.getType();
+	static final Type pictureMapTableType = new TypeToken<Map<Integer, String>>() {}.getType();
 	static final Path cachePath = Main.pluginRef.getDataFolder().toPath().resolve("picturemaps_cache");
 	static MessageDigest sha256;
 
@@ -70,7 +68,7 @@ public class PictureMap implements Listener {
 	}
 
 	static Map<Integer, String> getPictureMapTable(World w) {
-		var pictureMapsString = Util.getPersistentString(w, picture_maps);
+		var pictureMapsString = Persistent.getString(w, Keys.PICTURE_MAPS);
 		if (pictureMapsString == null)
 			pictureMapsString = "{}";
 		return gson.fromJson(pictureMapsString, pictureMapTableType);
@@ -120,7 +118,7 @@ public class PictureMap implements Listener {
 
 		pictureMapTable.put(view.getId(), uid);
 
-		Util.setPersistent(associatedWorld, picture_maps, gson.toJson(pictureMapTable));
+		Persistent.set(associatedWorld, Keys.PICTURE_MAPS, gson.toJson(pictureMapTable));
 
 		meta.setMapView(view);
 		item.setItemMeta(meta);

@@ -1,21 +1,13 @@
-package dev.cmplx.servertweaks;
+package dev.cmplx.servertweaks.utils;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
-import java.io.Serializable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.IntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -24,18 +16,16 @@ import java.util.stream.Collectors;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.DyeColor;
-import org.bukkit.Material;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Server;
+import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.metadata.Metadatable;
-import org.bukkit.persistence.PersistentDataHolder;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scoreboard.Criteria;
 import org.bukkit.scoreboard.DisplaySlot;
@@ -44,6 +34,11 @@ import org.bukkit.scoreboard.RenderType;
 import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
+
+import dev.cmplx.servertweaks.Config;
+import dev.cmplx.servertweaks.Log;
+import dev.cmplx.servertweaks.Main;
+import dev.cmplx.servertweaks.i18n;
 
 public class Util {
 
@@ -54,6 +49,23 @@ public class Util {
 	private static List<Field> configFields;
 
 	public static BukkitScheduler scheduler;
+
+	public static void init() {
+		Server server = Main.pluginRef.getServer();
+		try {
+			// Field consoleField = server.getClass().getDeclaredField("console");
+			// consoleField.setAccessible(true);
+			// minecraftServer = consoleField.get(server);
+			// recentTps = minecraftServer.getClass().getSuperclass().getDeclaredMethod("getTps");
+			recentTps = Bukkit.class.getDeclaredMethod("getTPS");
+			recentTps.setAccessible(true);
+		} catch (Exception e) {
+		}
+
+		globalScoreboard = server.getScoreboardManager().getMainScoreboard();
+
+		scheduler = server.getScheduler();
+	}
 
 	public static void setupConfig() {
 		FileConfiguration conf = Main.pluginRef.getConfig();
@@ -116,7 +128,7 @@ public class Util {
 	
 			meta.setLore(lore);
 			
-			Util.setPersistent(meta, enchantmentKey, true);
+			Persistent.set(meta, enchantmentKey, true);
 	
 			item.setItemMeta(meta);
 	
@@ -137,7 +149,7 @@ public class Util {
 			}
 
 			meta.setLore(lore);
-			Util.setPersistent(meta, enchantmentKey, true);
+			Persistent.set(meta, enchantmentKey, true);
 
 			resultItem.setItemMeta(meta);
 
@@ -158,23 +170,6 @@ public class Util {
 		}
 
 		Main.pluginRef.saveConfig();
-	}
-
-	public static void init() {
-		Server server = Main.pluginRef.getServer();
-		try {
-			// Field consoleField = server.getClass().getDeclaredField("console");
-			// consoleField.setAccessible(true);
-			// minecraftServer = consoleField.get(server);
-			// recentTps = minecraftServer.getClass().getSuperclass().getDeclaredMethod("getTps");
-			recentTps = Bukkit.class.getDeclaredMethod("getTPS");
-			recentTps.setAccessible(true);
-		} catch (Exception e) {
-		}
-
-		globalScoreboard = server.getScoreboardManager().getMainScoreboard();
-
-		scheduler = server.getScheduler();
 	}
 
 	public static String fixColor(String text) {
@@ -236,18 +231,6 @@ public class Util {
 		return null;
 	}
 
-	public static void setPersistent(PersistentDataHolder holder, NamespacedKey key, String value) {
-		holder.getPersistentDataContainer().set(key, PersistentDataType.STRING, value);
-	}
-
-	public static void setPersistent(PersistentDataHolder holder, NamespacedKey key, List<String> value) {
-		holder.getPersistentDataContainer().set(key, PersistentDataType.STRING, String.join("\n", value));
-	}
-
-	public static void setPersistent(PersistentDataHolder holder, NamespacedKey key, int value) {
-		holder.getPersistentDataContainer().set(key, PersistentDataType.INTEGER, value);
-	}
-
 	static final Pattern __commandParser = Pattern.compile("\"([^\"]*)\"|([^\\s\"]+)");
 	public static String[] parseCommandArgs(String[] args) {
         Matcher matcher = __commandParser.matcher(String.join(" ", args));
@@ -260,6 +243,50 @@ public class Util {
         
         return result.toArray(new String[0]);
     }
+
+	public static Location findNearestFreeSpot(Location origin, int radius) {
+		World world = origin.getWorld();
+		if (world == null || radius < 0) return null;
+
+		int centerX = origin.getBlockX();
+		int centerY = origin.getBlockY();
+		int centerZ = origin.getBlockZ();
+		int radiusSquared = radius * radius;
+
+		Location best = null;
+		double bestDistanceSquared = Double.MAX_VALUE;
+
+		for (int x = centerX - radius; x <= centerX + radius; x++) {
+			for (int z = centerZ - radius; z <= centerZ + radius; z++) {
+				for (int y = centerY - radius; y <= centerY + radius; y++) {
+					int dx = x - centerX;
+					int dy = y - centerY;
+					int dz = z - centerZ;
+					int distanceSquared = dx * dx + dy * dy + dz * dz;
+
+					if (distanceSquared > radiusSquared ||
+						distanceSquared >= bestDistanceSquared) {
+						continue;
+					}
+
+					Block floor = world.getBlockAt(x, y - 1, z);
+					Block feet = world.getBlockAt(x, y, z);
+					Block head = world.getBlockAt(x, y + 1, z);
+
+					if (floor.getType().isSolid()
+							&& feet.isPassable()
+							&& head.isPassable()
+							&& !feet.isLiquid()
+							&& !head.isLiquid()) {
+						best = new Location(world, x + 0.5, y, z + 0.5);
+						bestDistanceSquared = distanceSquared;
+					}
+				}
+			}
+		}
+
+		return best; // null if no suitable spot was found
+	}
 
 	public static String toColorCode(DyeColor c) {
 		switch (c) {
@@ -282,83 +309,6 @@ public class Util {
 			default: return "";
 		}
 	}
-
-	public static void setPersistent(PersistentDataHolder holder, NamespacedKey key, boolean value) {
-		holder.getPersistentDataContainer().set(key, PersistentDataType.BOOLEAN, value);
-	}
-
-	public static void setPersistentSerialized(PersistentDataHolder holder, NamespacedKey key, Serializable value) throws IOException{
-		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-		new ObjectOutputStream(bytes).writeObject(value);
-		holder.getPersistentDataContainer().set(key, PersistentDataType.BYTE_ARRAY, bytes.toByteArray());
-	}
-
-	public static <T extends Serializable> T getPersistentSerializable(PersistentDataHolder holder, NamespacedKey key, Class<T> clazz) {
-		byte[] bytes = holder.getPersistentDataContainer().get(key, PersistentDataType.BYTE_ARRAY);
-		if(bytes == null) return null;
-		try {
-			Object obj = new ObjectInputStream(new ByteArrayInputStream(bytes)).readObject();
-			if (clazz.isInstance(obj))
-				return clazz.cast(obj);
-		} catch (Exception ex) {}
-
-		return null;
-	}
-
-	public static Integer getPersistentInt(PersistentDataHolder holder, NamespacedKey key) {
-		return holder.getPersistentDataContainer().get(key, PersistentDataType.INTEGER);
-	}
-
-	public static String getPersistentString(PersistentDataHolder holder, NamespacedKey key) {
-		return holder.getPersistentDataContainer().get(key, PersistentDataType.STRING);
-	}
-
-	public static boolean getPersistentBool(PersistentDataHolder holder, NamespacedKey key) {
-		return holder.getPersistentDataContainer().getOrDefault(key, PersistentDataType.BOOLEAN, false);
-	}
-
-	public static List<String> getPersistentStringList(PersistentDataHolder holder, NamespacedKey key) {
-		var list = holder.getPersistentDataContainer().get(key, PersistentDataType.STRING);
-		if (list == null) return null;
-		return Arrays.asList(list.split("\n"));
-	}
-
-	public static ItemStack createHead(String url, String name) {
-		var skull = new ItemStack(Material.PLAYER_HEAD);
-
-		SkullMeta skullMeta = (SkullMeta) skull.getItemMeta();
-		var profile = Bukkit.getServer().createPlayerProfile(UUID.randomUUID());
-		var texture = profile.getTextures();
-		try {
-			texture.setSkin(URI.create("https://textures.minecraft.net/texture/" + url).toURL());
-			profile.setTextures(texture);
-		} catch (Exception e) {}
-		skullMeta.setOwnerProfile(profile);
-		skullMeta.setDisplayName(name);
-		skull.setItemMeta(skullMeta);
-
-		return skull;
-	}
-
-	public final static ItemStack[] numbers = new ItemStack[]{
-		createHead("6b87b44111a9f339ed7015d0f2cb646ce6b8c59a0b750b272449aeac25625dfa", "0"),
-		createHead("d2d4a69937e0beadc38426c0994b50d950406fd8da9f31c582d46f3b9bfc4c5b", "1"),
-		createHead("30a6c7a0d658bb90e27b5934f62a5e15cc9c11c87ae1464a4e79ea66523ba361", "2"),
-		createHead("161b31a87b78262c63e94714e5624a2ab5950f75dee32cc3026a5fa7823468de", "3"),
-		createHead("3adfd3c99967d3274902ecb6e98658acfdb3918717b2e9037f61c3b4e09e2a1", "4"),
-		createHead("8bbaf01909221b9abe945afe7dfdb72f3173311e5620194dd27011a6d554ffc8", "5"),
-		createHead("e6ae0fe2256ae356a25f130ae71cf44315157c5fae91d62a4ffb585b16486373", "6"),
-		createHead("8f09efe731e73c80b1aee100bb330ab414595ee54a4e2dec439bed3e3649ac96", "7"),
-		createHead("d727d4e48f231ce4d871992560f51bf6a3f157c2ffd6f92b860cbb53128426a2", "8"),
-		createHead("a473ea351f41e9957f914e3b90f74e9867838b3339d42513ca25ed0f45bc60cb", "9"),
-	};
-
-	public final static Map<String, ItemStack> symbols = Map.ofEntries(
-		Map.entry("ARROW_RIGHT", createHead("aee0f82fb33f6cfa5169b9f5eafe4dc1c73618c9783b131adada411d8f605505", "Forward")),
-		Map.entry("ARROW_LEFT", createHead("e35e42fc7060c223acc965f7c5996f272644af40a4723a372f5903f8e9f188e7", "Back"))
-		// Map.entry("", createHead("", "")),
-		// Map.entry("", createHead("", ""))
-	);
 
 	private static class ReflectionHelper {
 		private static final Map<Class<?>, Class<?>> primitiveWrapperMap = Map.of(

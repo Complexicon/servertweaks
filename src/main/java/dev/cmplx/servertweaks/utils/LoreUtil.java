@@ -1,4 +1,4 @@
-package dev.cmplx.servertweaks;
+package dev.cmplx.servertweaks.utils;
 
 import java.util.List;
 import java.util.function.Predicate;

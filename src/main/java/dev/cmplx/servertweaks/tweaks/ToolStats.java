@@ -2,7 +2,6 @@ package dev.cmplx.servertweaks.tweaks;
 
 import java.util.Arrays;
 
-import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.EnchantmentTarget;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -14,22 +13,20 @@ import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import dev.cmplx.servertweaks.LoreUtil;
-import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
 import dev.cmplx.servertweaks.i18n;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.LoreUtil;
+import dev.cmplx.servertweaks.utils.Persistent;
 
 public class ToolStats implements Listener {
 	
-	static NamespacedKey statsKey = new NamespacedKey(Main.pluginRef, "toolStat");
-
 	public static void incrementStat(ItemStack curItem, i18n prefix) {
 		ItemMeta itemMeta = curItem.getItemMeta();
 
-		Integer stats = Util.getPersistentInt(itemMeta, statsKey);
+		Integer stats = Persistent.getInt(itemMeta, Keys.TOOL_STATS);
 		if(stats == null) stats = 0;
 		stats += 1;
-		Util.setPersistent(itemMeta, statsKey, stats);
+		Persistent.set(itemMeta, Keys.TOOL_STATS, stats);
 		curItem.setItemMeta(itemMeta);
 
 		LoreUtil.updateEntry(v -> v.startsWith(prefix.fmt(i18n.param("count", ""))), prefix.fmt(i18n.param("count", stats.toString())), curItem);

@@ -1,21 +1,22 @@
 {
+	"java.compile.nullAnalysis.mode": "disabled",
 	"java.configuration.runtimes": [
 		{
-			"name": "JavaSE-21",
-			"path": "C:\\Users\\Terminal\\.yoko\\java21"
+			"name": "JavaSE-25",
+			"path": "/home/pleer/.cache/paperkit/java-25"
 		}
 	],
+	"java.dependency.packagePresentation": "hierarchical",
 	"java.project.referencedLibraries": {
 		"include": [
-			"C:\\Users\\Terminal\\.yoko\\api\\api-1.21.10.jar"
+			"/home/pleer/.cache/paperkit/api-26.3.jar"
 		],
 		"sources": {
-			"C:\\Users\\Terminal\\.yoko\\api\\api-1.21.10.jar": "C:\\Users\\Terminal\\.yoko\\api\\src-1.21.10.jar"
+			"/home/pleer/.cache/paperkit/api-26.3.jar": "/home/pleer/.cache/paperkit/sources-26.3.jar"
 		}
 	},
 	"java.project.sourcePaths": [
 		"src/main/java"
 	],
-	"java.dependency.packagePresentation": "hierarchical",
-	"java.compile.nullAnalysis.mode": "disabled"
+	"java.project.explorer.showNonJavaResources": true
 }

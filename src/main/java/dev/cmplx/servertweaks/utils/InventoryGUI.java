@@ -1,4 +1,4 @@
-package dev.cmplx.servertweaks;
+package dev.cmplx.servertweaks.utils;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -14,6 +14,8 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+
+import dev.cmplx.servertweaks.Main;
 
 public class InventoryGUI implements InventoryHolder {
 
@@ -46,10 +48,10 @@ public class InventoryGUI implements InventoryHolder {
 		if (e.getSlot() < 45)
 			return false;
 
-		if (e.getCurrentItem().equals(Util.symbols.get("ARROW_LEFT")) && page != 1) {
+		if (e.getCurrentItem().equals(Skulls.ARROW_LEFT) && page != 1) {
 			page--;
 			assemblePage();
-		} else if (e.getCurrentItem().equals(Util.symbols.get("ARROW_RIGHT")) && page < maxPage()) {
+		} else if (e.getCurrentItem().equals(Skulls.ARROW_RIGHT) && page < maxPage()) {
 			page++;
 			assemblePage();
 		}
@@ -78,8 +80,8 @@ public class InventoryGUI implements InventoryHolder {
 
 		if (!hasPager()) return;
 
-		inv.setItem(45, Util.numbers[page / 10]);
-		inv.setItem(46, Util.numbers[page % 10]);
+		inv.setItem(45, Skulls.numbers[page / 10]);
+		inv.setItem(46, Skulls.numbers[page % 10]);
 	}
 
 	private int lastUsedSlot() {
@@ -133,8 +135,8 @@ public class InventoryGUI implements InventoryHolder {
 			inv.setItem(49, new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
 			inv.setItem(50, new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
 			inv.setItem(51, new ItemStack(Material.GRAY_STAINED_GLASS_PANE));
-			inv.setItem(52, Util.symbols.get("ARROW_LEFT"));
-			inv.setItem(53, Util.symbols.get("ARROW_RIGHT"));
+			inv.setItem(52, Skulls.ARROW_LEFT);
+			inv.setItem(53, Skulls.ARROW_RIGHT);
 			assemblePage();
 		} else {
 			inv = Bukkit.createInventory(this, 9 * (int) Math.ceil((double) allItems.size() / 9), label);

@@ -8,7 +8,6 @@ import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.block.Sign;
@@ -25,22 +24,21 @@ import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.CompassMeta;
 
-import dev.cmplx.servertweaks.InventoryGUI;
-import dev.cmplx.servertweaks.ItemStackBuilder;
 import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
 import dev.cmplx.servertweaks.i18n;
 import dev.cmplx.servertweaks.commands.DebugItemsCommand;
 import dev.cmplx.servertweaks.serializable.NamedLocation;
+import dev.cmplx.servertweaks.utils.InventoryGUI;
+import dev.cmplx.servertweaks.utils.ItemStackBuilder;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.Persistent;
+import dev.cmplx.servertweaks.utils.Util;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 
 public class GPSCompass implements Listener {
 
-	public static NamespacedKey gpsEnabled = new NamespacedKey(Main.pluginRef, "gps_enabled");
-	public static NamespacedKey gpsWaypoints = new NamespacedKey(Main.pluginRef, "gps_waypoints");
-	public static NamespacedKey gpsCurrentTracking = new NamespacedKey(Main.pluginRef, "gps_current_tracking");
-	public static ItemStack gpsCompass = new ItemStackBuilder(Material.COMPASS).setName("&5GPS Compass").setPersistent(gpsEnabled, true).build();
+	public static ItemStack gpsCompass = new ItemStackBuilder(Material.COMPASS).setName("&5GPS Compass").setPersistent(Keys.GPS_ENABLED, true).build();
 
 	static { DebugItemsCommand.DebugItems.add(gpsCompass); }
 
@@ -66,7 +64,7 @@ public class GPSCompass implements Listener {
 			var compass = entry.getValue();
 			var compassMeta = (CompassMeta) compass.getItemMeta();
 			var targetLoc = compassMeta.getLodestone();
-			var waypointName = Util.getPersistentString(compassMeta, gpsCurrentTracking);
+			var waypointName = Persistent.getString(compassMeta, Keys.GPS_CURRENT_TRACKING);
 
 			if (!p.getLocation().getWorld().getUID().equals(targetLoc.getWorld().getUID())) {
 				stopTracking(p);
@@ -103,7 +101,7 @@ public class GPSCompass implements Listener {
 	List<NamedLocation> getWaypoints(Player p) {
 		var empty = new ArrayList<NamedLocation>();
 		@SuppressWarnings("unchecked")
-		List<NamedLocation> data = Util.getPersistentSerializable(p, gpsWaypoints, empty.getClass());
+		List<NamedLocation> data = Persistent.getSerializable(p, Keys.GPS_WAYPOINTS, empty.getClass());
 		if (data == null) return empty;
 
 		return data;
@@ -111,7 +109,7 @@ public class GPSCompass implements Listener {
 
 	public void setWaypoints(Player p, List<NamedLocation> newData) {
 		try {
-			Util.setPersistentSerialized(p, gpsWaypoints, (ArrayList<NamedLocation>)newData);
+			Persistent.setSerialized(p, Keys.GPS_WAYPOINTS, (ArrayList<NamedLocation>)newData);
 		} catch (Exception ex) {
 			ex.printStackTrace();
 		}
@@ -155,7 +153,7 @@ public class GPSCompass implements Listener {
 				}
 
 				var compassMeta = (CompassMeta) openingCompass.getItemMeta();
-				Util.setPersistent(compassMeta, gpsCurrentTracking, info.name);
+				Persistent.set(compassMeta, Keys.GPS_CURRENT_TRACKING, info.name);
 				compassMeta.setLodestoneTracked(false);
 				compassMeta.setLodestone(info.asLocation());
 				openingCompass.setItemMeta(compassMeta);
@@ -173,7 +171,7 @@ public class GPSCompass implements Listener {
 	boolean checkUntrack(ItemStack item, Player p) {
 		if (item == null) return false;
 		if (item.getType() != Material.COMPASS) return false;
-		if (!Util.getPersistentBool(item.getItemMeta(), gpsEnabled)) return false;
+		if (!Persistent.getBool(item.getItemMeta(), Keys.GPS_ENABLED)) return false;
 		if (((CompassMeta)item.getItemMeta()).getLodestone() == null) return false; // has no tracked location
 		
 		trackingPlayers.remove(p);
@@ -198,7 +196,7 @@ public class GPSCompass implements Listener {
 	void checkTrack(ItemStack item, Player p) {
 		if (item == null) return;
 		if (item.getType() != Material.COMPASS) return;
-		if (!Util.getPersistentBool(item.getItemMeta(), gpsEnabled)) return;
+		if (!Persistent.getBool(item.getItemMeta(), Keys.GPS_ENABLED)) return;
 		if (((CompassMeta)item.getItemMeta()).getLodestone() == null) return; // has no tracked location
 
 		trackingPlayers.put(p, item);
@@ -214,7 +212,7 @@ public class GPSCompass implements Listener {
 		if (!(e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK)) return;
 		if (e.getItem() == null) return;
 		if (e.getItem().getType() != Material.COMPASS) return;
-		if (!Util.getPersistentBool(e.getItem().getItemMeta(), gpsEnabled)) return;
+		if (!Persistent.getBool(e.getItem().getItemMeta(), Keys.GPS_ENABLED)) return;
 		
 		Player p = e.getPlayer();
 
@@ -228,7 +226,7 @@ public class GPSCompass implements Listener {
 		if (e.getItem() == null) return;
 		if (!(e.getClickedBlock().getState() instanceof Sign s)) return;
 		if (e.getItem().getType() != Material.COMPASS) return;
-		if (!Util.getPersistentBool(e.getItem().getItemMeta(), gpsEnabled)) return;
+		if (!Persistent.getBool(e.getItem().getItemMeta(), Keys.GPS_ENABLED)) return;
 
 		var waypoints = getWaypoints(e.getPlayer());
 		var signText = s.getSide(Side.FRONT).getLine(0);

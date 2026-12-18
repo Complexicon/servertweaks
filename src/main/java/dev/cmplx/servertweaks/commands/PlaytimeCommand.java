@@ -8,7 +8,7 @@ import org.bukkit.command.CommandSender;
 
 import dev.cmplx.servertweaks.Main;
 import dev.cmplx.servertweaks.PlaytimeTracker;
-import dev.cmplx.servertweaks.Util;
+import dev.cmplx.servertweaks.utils.Util;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.chat.ClickEvent;

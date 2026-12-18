@@ -1,6 +1,6 @@
 {
     "name": "servertweaks",
-    "minecraftVersion": "1.21.10",
+    "minecraftVersion": "26.3",
     "mvnRepos": [],
     "dependencies": []
 }

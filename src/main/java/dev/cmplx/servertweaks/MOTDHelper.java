@@ -6,6 +6,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.server.ServerListPingEvent;
 
+import dev.cmplx.servertweaks.utils.Util;
+
 public class MOTDHelper implements Listener {
 
 	@EventHandler

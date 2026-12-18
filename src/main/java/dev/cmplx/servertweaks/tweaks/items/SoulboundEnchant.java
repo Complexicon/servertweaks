@@ -3,7 +3,6 @@ package dev.cmplx.servertweaks.tweaks.items;
 import java.util.ArrayList;
 
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -12,18 +11,18 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerRespawnEvent.RespawnReason;
 import org.bukkit.inventory.ItemStack;
 
-import dev.cmplx.servertweaks.ItemStackBuilder;
-import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
 import dev.cmplx.servertweaks.commands.DebugItemsCommand;
+import dev.cmplx.servertweaks.utils.ItemStackBuilder;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.Persistent;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class SoulboundEnchant implements Listener {
 
-	public static final NamespacedKey enchantKey = new NamespacedKey(Main.pluginRef, "soulbound");
 	public static final ItemStack book = 
 		new ItemStackBuilder(Material.ENCHANTED_BOOK)
 		.setLore("&5Seelengebunden")
-		.setPersistent(enchantKey, true)
+		.setPersistent(Keys.SOULBOUND, true)
 		.build();
 
 	static { DebugItemsCommand.DebugItems.add(book); }
@@ -40,10 +39,10 @@ public class SoulboundEnchant implements Listener {
 		if(first.getAmount() != 1)
 			return;
 
-		if(!Util.getPersistentBool(second.getItemMeta(), enchantKey))
+		if(!Persistent.getBool(second.getItemMeta(), Keys.SOULBOUND))
 			return;
 
-		Util.applyCustomBook(e, enchantKey, "&5Seelengebunden");
+		Util.applyCustomBook(e, Keys.SOULBOUND, "&5Seelengebunden");
 	}
 
 	@EventHandler
@@ -51,7 +50,7 @@ public class SoulboundEnchant implements Listener {
 		var soulboundItems = new ArrayList<ItemStack>();
 		var unboundItems = new ArrayList<ItemStack>();
 		for (var i : e.getDrops()) {
-			if (Util.getPersistentBool(i.getItemMeta(), enchantKey)) {
+			if (Persistent.getBool(i.getItemMeta(), Keys.SOULBOUND)) {
 				soulboundItems.add(i);
 			} else {
 				unboundItems.add(i);
@@ -61,6 +60,9 @@ public class SoulboundEnchant implements Listener {
 		e.getDrops().clear();
 		e.getDrops().addAll(unboundItems);
 
+		// possible bug:
+		// when player dies and server crashes at the same time, soulbound items are gone
+		// FixedMetadataValue is not persistent
 		Util.setMetadata(e.getEntity(), "soulboundItems", soulboundItems);
 	}
 

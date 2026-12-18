@@ -11,7 +11,6 @@ import java.util.Set;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -23,17 +22,18 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import dev.cmplx.servertweaks.ItemStackBuilder;
 import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
 import dev.cmplx.servertweaks.commands.DebugItemsCommand;
+import dev.cmplx.servertweaks.utils.ItemStackBuilder;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.Persistent;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class TimberEnchant implements Listener {
 
-	public static final NamespacedKey timberEntchant = new NamespacedKey(Main.pluginRef, "timber");
 	public static final ItemStack timberBook = new ItemStackBuilder(Material.ENCHANTED_BOOK)
 			.setLore("&6Timber Verzauberung")
-			.setPersistent(timberEntchant, true)
+			.setPersistent(Keys.TIMBER, true)
 			.build();
 
 	static {
@@ -52,10 +52,10 @@ public class TimberEnchant implements Listener {
 		if (!first.getType().toString().endsWith("_AXE"))
 			return;
 
-		if (!Util.getPersistentBool(second.getItemMeta(), timberEntchant))
+		if (!Persistent.getBool(second.getItemMeta(), Keys.TIMBER))
 			return;
 
-		Util.applyCustomBook(e, timberEntchant, "&6Timber Verzauberung");
+		Util.applyCustomBook(e, Keys.TIMBER, "&6Timber Verzauberung");
 	}
 
 	// rewritten as "flood fill" algo
@@ -113,7 +113,7 @@ public class TimberEnchant implements Listener {
 		if (!tool.hasItemMeta())
 			return;
 		if (!(e.getBlock().getType().toString().endsWith("_LOG")
-				&& Util.getPersistentBool(tool.getItemMeta(), TimberEnchant.timberEntchant)))
+				&& Persistent.getBool(tool.getItemMeta(), Keys.TIMBER)))
 			return;
 
 		Random r = new Random();

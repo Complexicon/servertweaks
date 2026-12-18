@@ -8,7 +8,6 @@ import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
-import org.bukkit.NamespacedKey;
 import org.bukkit.block.Barrel;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
@@ -27,12 +26,10 @@ import org.bukkit.loot.Lootable;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
-import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.Persistent;
 
 public class PerPlayerLoot implements Listener {
-
-	static final NamespacedKey per_player_loot = new NamespacedKey(Main.pluginRef, "per_player_loot");
 
 	static final Random rng = new Random();
 	static final Gson gson = new Gson();
@@ -60,7 +57,7 @@ public class PerPlayerLoot implements Listener {
 
 		e.setCancelled(true);
 
-		var inventories = Util.getPersistentString(container, per_player_loot);
+		var inventories = Persistent.getString(container, Keys.PER_PLAYER_LOOT);
 
 		if (inventories == null) {
 			inventories = "{}";
@@ -82,7 +79,7 @@ public class PerPlayerLoot implements Listener {
 		
 			lootTable.fillInventory(invToShow, rng, new LootContext.Builder(container.getLocation()).build());
 			perPlayerLoot.put(e.getPlayer().getUniqueId(), Arrays.asList(invToShow.getContents()).stream().map(v -> v != null ? v.serialize() : null).toArray());
-			Util.setPersistent(container, per_player_loot, gson.toJson(perPlayerLoot));
+			Persistent.set(container, Keys.PER_PLAYER_LOOT, gson.toJson(perPlayerLoot));
 			container.update(true);
 		
 		}

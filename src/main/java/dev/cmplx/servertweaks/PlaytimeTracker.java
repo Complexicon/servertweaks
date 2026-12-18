@@ -5,7 +5,6 @@ import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
-import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -20,7 +19,9 @@ import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Team;
 
-import dev.cmplx.servertweaks.commands.AfkCommand;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.Persistent;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class PlaytimeTracker implements Listener {
 
@@ -124,7 +125,7 @@ public class PlaytimeTracker implements Listener {
 		Util.modifyScore(afkTimer.getScore(p.getName()), val -> 0);
 
 		Bukkit.broadcastMessage(i18n.AFK_RETURN_MESSAGE.fmt(i18n.param("player", p.getName())));
-		String party = Util.getPersistentString(p, new NamespacedKey(Main.pluginRef, "party"));
+		String party = Persistent.getString(p, Keys.PARTY);
 		if(party != null) {
 			Util.getTeamSafe(party).addEntry(p.getName());
 		}
@@ -136,7 +137,7 @@ public class PlaytimeTracker implements Listener {
 		
 		int afkTime = afkTimer.getScore(p.getName()).getScore();
 
-		if(!isAFK(p) && afkTime == Config.afkTime - 1 && !Util.getPersistentBool(p, AfkCommand.stopAutoAFK)) {
+		if(!isAFK(p) && afkTime == Config.afkTime - 1 && !Persistent.getBool(p, Keys.STOP_AUTO_AFK)) {
 			setAFK(p);
 		}
 

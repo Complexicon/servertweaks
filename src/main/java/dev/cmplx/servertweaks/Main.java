@@ -13,6 +13,7 @@ import dev.cmplx.servertweaks.tweaks.CropTrample;
 import dev.cmplx.servertweaks.tweaks.DeathCoords;
 import dev.cmplx.servertweaks.tweaks.DiscordIntegration;
 import dev.cmplx.servertweaks.tweaks.FastLeafDecay;
+import dev.cmplx.servertweaks.tweaks.Graves;
 import dev.cmplx.servertweaks.tweaks.LeashableVillagers;
 import dev.cmplx.servertweaks.tweaks.LootGenerateHook;
 import dev.cmplx.servertweaks.tweaks.MultiplayerSleep;
@@ -22,7 +23,6 @@ import dev.cmplx.servertweaks.tweaks.RightClickHarvest;
 import dev.cmplx.servertweaks.tweaks.ToolStats;
 import dev.cmplx.servertweaks.tweaks.UnlockAll;
 import dev.cmplx.servertweaks.tweaks.blocks.DualDoor;
-import dev.cmplx.servertweaks.tweaks.blocks.Elevator;
 import dev.cmplx.servertweaks.tweaks.blocks.HopperFilter;
 import dev.cmplx.servertweaks.tweaks.blocks.Loadstone;
 import dev.cmplx.servertweaks.tweaks.blocks.LockableChest;
@@ -40,6 +40,8 @@ import dev.cmplx.servertweaks.tweaks.items.PictureMap;
 import dev.cmplx.servertweaks.tweaks.items.RefillableRocket;
 import dev.cmplx.servertweaks.tweaks.items.SoulboundEnchant;
 import dev.cmplx.servertweaks.tweaks.items.TimberEnchant;
+import dev.cmplx.servertweaks.utils.InventoryGUI;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class Main extends JavaPlugin {
 
@@ -81,7 +83,7 @@ public class Main extends JavaPlugin {
 
 		// DEV
 		registerWhen(false, ConfigurableVillager.class);
-		// registerWhen(true, 	DebugStick.class);
+		registerWhen(true, 	DebugStick.class);
 
 		// optional events
 		registerWhen(true, WanderingTraderModifier.class); // handled internally
@@ -108,8 +110,9 @@ public class Main extends JavaPlugin {
 		registerWhen(Config.leashableVillagers, LeashableVillagers.class);
 		registerWhen(Config.refillableRocket, 	RefillableRocket.class);
 		registerWhen(Config.deathCoords, 		DeathCoords.class);
-		// registerWhen(Config.perPlayerLoot, 		PerPlayerLoot.class);
+		registerWhen(Config.perPlayerLoot, 		PerPlayerLoot.class);
 		// registerWhen(Config.elevatorBlock, 		Elevator.class);
+		registerWhen(Config.graves, 			Graves.class);
 		registerWhen(Config.preventCropTrample, CropTrample.class);
 		registerWhen(Config.fastLeafDecay, 		FastLeafDecay.class);
 		registerWhen(Config.mapFromPicture, 	PictureMap.class);

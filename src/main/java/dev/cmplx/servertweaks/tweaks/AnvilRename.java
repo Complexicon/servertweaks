@@ -4,7 +4,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 
-import dev.cmplx.servertweaks.Util;
+import dev.cmplx.servertweaks.utils.Util;
 import net.md_5.bungee.api.ChatColor;
 
 public class AnvilRename implements Listener {

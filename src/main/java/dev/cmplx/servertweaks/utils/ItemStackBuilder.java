@@ -1,4 +1,4 @@
-package dev.cmplx.servertweaks;
+package dev.cmplx.servertweaks.utils;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -35,6 +36,11 @@ public class ItemStackBuilder {
 		return this;
 	}
 
+	public ItemStackBuilder addFlag(ItemFlag f) {
+		this.meta.addItemFlags(f);
+		return this;
+	}
+
 	public ItemStackBuilder setLore(String... lore) {
 		this.meta.setLore(Arrays.asList(lore).stream().map(line -> Util.fixColor(line)).toList());
 		return this;
@@ -46,28 +52,28 @@ public class ItemStackBuilder {
 	}
 
 	public ItemStackBuilder setPersistent(NamespacedKey key, String value) {
-		Util.setPersistent(meta, key, value);
+		Persistent.set(meta, key, value);
 		return this;
 	}
 
 	public ItemStackBuilder setPersistent(NamespacedKey key, List<String> value) {
-		Util.setPersistent(meta, key, value);
+		Persistent.set(meta, key, value);
 		return this;
 	}
 
 	public ItemStackBuilder setPersistent(NamespacedKey key, int value) {
-		Util.setPersistent(meta, key, value);
+		Persistent.set(meta, key, value);
 		return this;
 	}
 
 	public ItemStackBuilder setPersistent(NamespacedKey key, boolean value) {
-		Util.setPersistent(meta, key, value);
+		Persistent.set(meta, key, value);
 		return this;
 	}
 
 	public ItemStackBuilder setPersistent(NamespacedKey key, Serializable value) {
 		try {
-			Util.setPersistentSerialized(meta, key, value);
+			Persistent.setSerialized(meta, key, value);
 		} catch (IOException e) {
 			e.printStackTrace();
 		}

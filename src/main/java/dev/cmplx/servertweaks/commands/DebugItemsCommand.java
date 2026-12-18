@@ -10,7 +10,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import dev.cmplx.servertweaks.Util;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class DebugItemsCommand implements CommandExecutor {
 

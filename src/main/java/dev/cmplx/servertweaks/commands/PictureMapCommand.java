@@ -1,6 +1,6 @@
 package dev.cmplx.servertweaks.commands;
 
-import java.net.URL;
+import java.net.URI;
 
 import javax.imageio.ImageIO;
 
@@ -12,8 +12,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
 import dev.cmplx.servertweaks.tweaks.items.PictureMap;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class PictureMapCommand implements CommandExecutor {
 
@@ -41,7 +41,7 @@ public class PictureMapCommand implements CommandExecutor {
 
 		try {
 
-			var url = new URL(args[0]);
+			var url = URI.create(args[0]).toURL();
 
 			if (!url.getHost().equals("i.postimg.cc")) {
 				sender.sendMessage(Util.fixColor("&cPicture must be from https://i.postimg.cc !"));

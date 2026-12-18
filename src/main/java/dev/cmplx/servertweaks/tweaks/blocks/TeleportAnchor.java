@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
@@ -29,21 +28,21 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
-import dev.cmplx.servertweaks.InventoryGUI;
-import dev.cmplx.servertweaks.ItemStackBuilder;
 import dev.cmplx.servertweaks.Log;
-import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
 import dev.cmplx.servertweaks.commands.DebugItemsCommand;
 import dev.cmplx.servertweaks.serializable.NamedLocation;
+import dev.cmplx.servertweaks.utils.InventoryGUI;
+import dev.cmplx.servertweaks.utils.ItemStackBuilder;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.Persistent;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class TeleportAnchor implements Listener {
 
-	public static final NamespacedKey teleportAnchor = new NamespacedKey(Main.pluginRef, "teleportAnchor");
 	public static final ItemStack teleportBook = 
 		new ItemStackBuilder(Material.ENCHANTED_BOOK)
 		.setLore("&dBuch der Teleportation", "&7&oBenutz mich auf einem Lectern :)")
-		.setPersistent(teleportAnchor, true)
+		.setPersistent(Keys.TELEPORT_ANCHOR, true)
 		.build();
 
 	static { DebugItemsCommand.DebugItems.add(teleportBook); }
@@ -57,7 +56,7 @@ public class TeleportAnchor implements Listener {
 	Map<UUID, NamedLocation> getAnchors() {
 		var empty = new HashMap<UUID, NamedLocation>();
 		@SuppressWarnings("unchecked")
-		Map<UUID, NamedLocation> data = Util.getPersistentSerializable(primaryWorld, teleportAnchor, empty.getClass());
+		Map<UUID, NamedLocation> data = Persistent.getSerializable(primaryWorld, Keys.TELEPORT_ANCHOR, empty.getClass());
 		if (data == null) return empty;
 
 		List<UUID> toRemove = new ArrayList<>();
@@ -83,7 +82,7 @@ public class TeleportAnchor implements Listener {
 
 	public void setAnchors(Map<UUID, NamedLocation> newData) {
 		try {
-			Util.setPersistentSerialized(primaryWorld, teleportAnchor, (HashMap<UUID, NamedLocation>)newData);
+			Persistent.setSerialized(primaryWorld, Keys.TELEPORT_ANCHOR, (HashMap<UUID, NamedLocation>)newData);
 		} catch (Exception ex) {
 			ex.printStackTrace();
 		}
@@ -93,7 +92,7 @@ public class TeleportAnchor implements Listener {
 
 		var empty = new ArrayList<UUID>();
 		@SuppressWarnings("unchecked")
-		List<UUID> data = Util.getPersistentSerializable(p, teleportAnchor, empty.getClass());
+		List<UUID> data = Persistent.getSerializable(p, Keys.TELEPORT_ANCHOR, empty.getClass());
 		if (data == null) return new HashMap<UUID, NamedLocation>();
 
 		var allAnchors = getAnchors();
@@ -113,7 +112,7 @@ public class TeleportAnchor implements Listener {
 		discoveredList.add(anchor);
 		
 		try {
-			Util.setPersistentSerialized(p, teleportAnchor, discoveredList);
+			Persistent.setSerialized(p, Keys.TELEPORT_ANCHOR, discoveredList);
 			p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1, 2);
 			p.sendMessage(Util.fixColor("&aNeuen Wegpunkt entdeckt!"));
 		} catch (Exception ex) {
@@ -154,7 +153,7 @@ public class TeleportAnchor implements Listener {
 
 		if (lectern.getInventory().getItem(0) == null) return false;
 		
-		return Util.getPersistentString(lectern, teleportAnchor) != null;
+		return Persistent.getString(lectern, Keys.TELEPORT_ANCHOR) != null;
 	}
 
 	private void registerAnchor(Lectern l) throws Exception {
@@ -164,7 +163,7 @@ public class TeleportAnchor implements Listener {
 		anchors.put(id, NamedLocation.fromLocation(l.getLocation(), "Teleport Anchor"));
 		setAnchors(anchors);
 
-		Util.setPersistent(l, teleportAnchor, id.toString());
+		Persistent.set(l, Keys.TELEPORT_ANCHOR, id.toString());
 		l.update();
 		l.getInventory().setItem(0, new ItemStack(Material.WRITABLE_BOOK));
 		l.getWorld().spawnParticle(Particle.ENCHANT, l.getLocation(), 40, 1,1,1);
@@ -188,7 +187,7 @@ public class TeleportAnchor implements Listener {
 			label.remove();
 		}
 
-		UUID id = UUID.fromString(Util.getPersistentString(l, teleportAnchor));
+		UUID id = UUID.fromString(Persistent.getString(l, Keys.TELEPORT_ANCHOR));
 
 		var anchors = getAnchors();
 		anchors.remove(id);
@@ -204,7 +203,7 @@ public class TeleportAnchor implements Listener {
 		if (!(e.getClickedBlock().getState() instanceof Lectern lectern)) return;
 		if (e.getItem() == null) return;
 		if (e.getItem().getType() != Material.ENCHANTED_BOOK) return;
-		if (!Util.getPersistentBool(e.getItem().getItemMeta(), teleportAnchor)) return;
+		if (!Persistent.getBool(e.getItem().getItemMeta(), Keys.TELEPORT_ANCHOR)) return;
 
 		if (lectern.getInventory().getItem(0) != null) return; // cant create on lectern that has book present
 
@@ -227,7 +226,7 @@ public class TeleportAnchor implements Listener {
 
 		var newName = nametag.getItemMeta().getDisplayName();
 
-		UUID id = UUID.fromString(Util.getPersistentString(l, teleportAnchor));
+		UUID id = UUID.fromString(Persistent.getString(l, Keys.TELEPORT_ANCHOR));
 
 		var anchors = getAnchors();
 		var namedLoc = anchors.get(id);
@@ -263,7 +262,7 @@ public class TeleportAnchor implements Listener {
 		if (!isTeleportAnchor(l.getBlock())) return;
 		if(e.isCancelled()) return;
 
-		UUID id = UUID.fromString(Util.getPersistentString(l, teleportAnchor));
+		UUID id = UUID.fromString(Persistent.getString(l, Keys.TELEPORT_ANCHOR));
 
 		discoverAnchor(id, (Player)e.getPlayer());
 

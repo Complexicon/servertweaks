@@ -5,25 +5,23 @@ import java.util.List;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
-import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.Persistent;
+import dev.cmplx.servertweaks.utils.Util;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.chat.ClickEvent.Action;
+import net.md_5.bungee.api.chat.TextComponent;
 
 public class PartyCommand implements CommandExecutor, TabCompleter {
 
 	List<String> subcommands = Arrays.asList("create", "setname", "leave", "invite");
-
-	NamespacedKey partyKey = new NamespacedKey(Main.pluginRef, "party");
 
 	@Override
 	public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -85,13 +83,13 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
 		}
 
 		party.addEntry(sender.getName());
-		Util.setPersistent(sender, partyKey, teamName);
+		Persistent.set(sender, Keys.PARTY, teamName);
 		sender.sendMessage(Util.fixColor("&aDu bist " + party.getDisplayName() + " &aBeigetreten!"));
 	}
 
 	void invite(Player sender, String toInvite) {
 		
-		String party = Util.getPersistentString(sender, partyKey);
+		String party = Persistent.getString(sender, Keys.PARTY);
 		if(party == null) {
 			sender.sendMessage(Util.fixColor("&cNot in a Party!"));
 			return;
@@ -118,13 +116,13 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
 		var partyName = UUID.randomUUID().toString();
 		var party = Util.getTeamSafe(partyName);
 		party.addEntry(sender.getName());
-		Util.setPersistent(sender, partyKey, partyName);
+		Persistent.set(sender, Keys.PARTY, partyName);
 		sender.sendMessage(Util.fixColor("&aParty erstellt!"));
 	}
 
 	void leave(Player sender) {
 
-		String party = Util.getPersistentString(sender, partyKey);
+		String party = Persistent.getString(sender, Keys.PARTY);
 		if(party == null) {
 			sender.sendMessage(Util.fixColor("&cNot in a Party!"));
 			return;
@@ -136,14 +134,14 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
 		if (team.getEntries().size() == 0) {
 			team.unregister();
 		}
-		sender.getPersistentDataContainer().remove(partyKey);
+		sender.getPersistentDataContainer().remove(Keys.PARTY);
 		sender.sendMessage("Party wurde verlassen.");
 	}
 
 	final String colors = "0123456789abcdef";
 
 	void setName(Player sender, String name) {
-		String party = Util.getPersistentString(sender, partyKey);
+		String party = Persistent.getString(sender, Keys.PARTY);
 		if(party == null) {
 			sender.sendMessage(Util.fixColor("&cNot in a Party!"));
 			return;

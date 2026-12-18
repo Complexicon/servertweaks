@@ -6,7 +6,6 @@ import java.util.List;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
@@ -26,12 +25,12 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
+import dev.cmplx.servertweaks.utils.Keys;
+import dev.cmplx.servertweaks.utils.Persistent;
+import dev.cmplx.servertweaks.utils.Skulls;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class LockableChest implements Listener {
-
-	static NamespacedKey chestLock = new NamespacedKey(Main.pluginRef, "allowedPlayers");
-	static NamespacedKey chestPin = new NamespacedKey(Main.pluginRef, "pin");
 
 	class PinView implements InventoryHolder {
 
@@ -45,8 +44,7 @@ public class LockableChest implements Listener {
 
 		Player viewingPlayer;
 
-		final ItemStack blank = Util.createHead("473fd8a06e6ea820794cda214fc46b4c329fa9af324e44eab4496c2d9f5ba6fd",
-				"leer");
+		final ItemStack blank = Skulls.createHead("473fd8a06e6ea820794cda214fc46b4c329fa9af324e44eab4496c2d9f5ba6fd","leer");
 		final ItemStack confirm = withName(Material.GREEN_WOOL, "Bestätigen");
 		final ItemStack delete = withName(Material.RED_WOOL, "Löschen");
 
@@ -84,7 +82,7 @@ public class LockableChest implements Listener {
 			pinView = Bukkit.createInventory(this, 9 * 6, "Pinfeld" + (isSetup ? " - Einrichtung" : ""));
 			this.isSetup = isSetup;
 			this.chest = chest;
-			targetPin = Util.getPersistentString(((Chest) chest.getState()), chestPin);
+			targetPin = Persistent.getString(((Chest) chest.getState()), Keys.CHEST_PIN);
 			viewingPlayer = displayFor;
 			var grayPane = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
 			for (int i = 0; i < pinView.getSize(); i++) {
@@ -93,19 +91,19 @@ public class LockableChest implements Listener {
 
 			reset();
 
-			setItem(4, 5, Util.numbers[0]);
+			setItem(4, 5, Skulls.numbers[0]);
 
-			setItem(5, 4, Util.numbers[9]);
-			setItem(4, 4, Util.numbers[8]);
-			setItem(3, 4, Util.numbers[7]);
+			setItem(5, 4, Skulls.numbers[9]);
+			setItem(4, 4, Skulls.numbers[8]);
+			setItem(3, 4, Skulls.numbers[7]);
 
-			setItem(5, 3, Util.numbers[6]);
-			setItem(4, 3, Util.numbers[5]);
-			setItem(3, 3, Util.numbers[4]);
+			setItem(5, 3, Skulls.numbers[6]);
+			setItem(4, 3, Skulls.numbers[5]);
+			setItem(3, 3, Skulls.numbers[4]);
 
-			setItem(5, 2, Util.numbers[3]);
-			setItem(4, 2, Util.numbers[2]);
-			setItem(3, 2, Util.numbers[1]);
+			setItem(5, 2, Skulls.numbers[3]);
+			setItem(4, 2, Skulls.numbers[2]);
+			setItem(3, 2, Skulls.numbers[1]);
 
 			if (isSetup) {
 				setItem(8, 5, confirm);
@@ -137,12 +135,12 @@ public class LockableChest implements Listener {
 				return; // ????
 			}
 
-			Util.setPersistent(left, chestLock, Arrays.asList(viewingPlayer.getUniqueId().toString()));
-			Util.setPersistent(left, chestPin, currentPin);
+			Persistent.set(left, Keys.CHEST_ALLOWED_PLAYERS, Arrays.asList(viewingPlayer.getUniqueId().toString()));
+			Persistent.set(left, Keys.CHEST_PIN, currentPin);
 			left.update();
 			if (right != null) {
-				Util.setPersistent(right, chestLock, Arrays.asList(viewingPlayer.getUniqueId().toString()));
-				Util.setPersistent(right, chestPin, currentPin);
+				Persistent.set(right, Keys.CHEST_ALLOWED_PLAYERS, Arrays.asList(viewingPlayer.getUniqueId().toString()));
+				Persistent.set(right, Keys.CHEST_PIN, currentPin);
 				right.update();
 			}
 		}
@@ -164,10 +162,10 @@ public class LockableChest implements Listener {
 				return; // ok
 			}
 
-			Util.setPersistent(left, chestLock, allowed);
+			Persistent.set(left, Keys.CHEST_ALLOWED_PLAYERS, allowed);
 			left.update();
 			if (right != null) {
-				Util.setPersistent(right, chestLock, allowed);
+				Persistent.set(right, Keys.CHEST_ALLOWED_PLAYERS, allowed);
 				right.update();
 			}
 
@@ -223,7 +221,7 @@ public class LockableChest implements Listener {
 					viewingPlayer.playSound(viewingPlayer.getLocation(), Sound.ENTITY_VILLAGER_CELEBRATE, 1, 1);
 					viewingPlayer.sendMessage(Util.fixColor("&aDu hast nun zugriff auf diese Kiste!"));
 
-					var allowed = new ArrayList<String>(Util.getPersistentStringList(((Chest)chest.getState()), chestLock));
+					var allowed = new ArrayList<String>(Persistent.getStringList(((Chest)chest.getState()), Keys.CHEST_ALLOWED_PLAYERS));
 					allowed.add(viewingPlayer.getUniqueId().toString());
 
 					updateAllowed(allowed);
@@ -282,7 +280,7 @@ public class LockableChest implements Listener {
 			return; // ????
 		}
 
-		List<String> allowedPlayers = Util.getPersistentStringList(left, chestLock);
+		List<String> allowedPlayers = Persistent.getStringList(left, Keys.CHEST_ALLOWED_PLAYERS);
 		if (allowedPlayers != null && !allowedPlayers.contains(e.getPlayer().getUniqueId().toString())) {
 			e.getPlayer().sendMessage(Util.fixColor("&cKeine Berechtigung"));
 			return; // has password and player has no permission
@@ -308,11 +306,11 @@ public class LockableChest implements Listener {
 		Chest right = (Chest)dc.getRightSide();
 
 		if(isLeftNewPlaced) {
-			allowedPlayers = Util.getPersistentStringList(right, chestLock);
-			currentPin = Util.getPersistentString(right, chestPin);
+			allowedPlayers = Persistent.getStringList(right, Keys.CHEST_ALLOWED_PLAYERS);
+			currentPin = Persistent.getString(right, Keys.CHEST_PIN);
 		} else {
-			allowedPlayers = Util.getPersistentStringList(left, chestLock);
-			currentPin = Util.getPersistentString(left, chestPin);
+			allowedPlayers = Persistent.getStringList(left, Keys.CHEST_ALLOWED_PLAYERS);
+			currentPin = Persistent.getString(left, Keys.CHEST_PIN);
 		}
 
 		if (allowedPlayers == null)
@@ -320,11 +318,11 @@ public class LockableChest implements Listener {
 
 
 
-		Util.setPersistent(left, chestLock, allowedPlayers);
-		Util.setPersistent(left, chestPin, currentPin);
+		Persistent.set(left, Keys.CHEST_ALLOWED_PLAYERS, allowedPlayers);
+		Persistent.set(left, Keys.CHEST_PIN, currentPin);
 		left.update();
-		Util.setPersistent(right, chestLock, allowedPlayers);
-		Util.setPersistent(right, chestPin, currentPin);
+		Persistent.set(right, Keys.CHEST_ALLOWED_PLAYERS, allowedPlayers);
+		Persistent.set(right, Keys.CHEST_PIN, currentPin);
 		right.update();
 
 		if (allowedPlayers.contains(e.getPlayer().getUniqueId().toString()))
@@ -359,7 +357,7 @@ public class LockableChest implements Listener {
 			return; // ????
 		}
 
-		List<String> allowedPlayers = Util.getPersistentStringList(left, chestLock);
+		List<String> allowedPlayers = Persistent.getStringList(left, Keys.CHEST_ALLOWED_PLAYERS);
 		if (allowedPlayers == null)
 			return; // has no password
 
@@ -387,7 +385,7 @@ public class LockableChest implements Listener {
 			return; // ????
 		}
 
-		List<String> allowedPlayers = Util.getPersistentStringList(left, chestLock);
+		List<String> allowedPlayers = Persistent.getStringList(left, Keys.CHEST_ALLOWED_PLAYERS);
 		if (allowedPlayers == null)
 			return; // has no password
 

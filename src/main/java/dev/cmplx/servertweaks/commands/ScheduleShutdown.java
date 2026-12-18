@@ -18,8 +18,8 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.scheduler.BukkitTask;
 
 import dev.cmplx.servertweaks.Main;
-import dev.cmplx.servertweaks.Util;
 import dev.cmplx.servertweaks.i18n;
+import dev.cmplx.servertweaks.utils.Util;
 
 public class ScheduleShutdown implements CommandExecutor, TabCompleter {
 
