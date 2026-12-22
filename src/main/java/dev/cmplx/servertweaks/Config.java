@@ -49,6 +49,7 @@ public class Config {
 	// public static boolean elevatorBlock = true;
 	public static boolean perPlayerLoot = true;
 	public static boolean graves = true;
+	public static boolean noElytra = false;
 
 	public static int chanceTimberEnchant = 25;
 	public static int chanceSoulbound = 10;

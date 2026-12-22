@@ -33,6 +33,7 @@ public class Skulls {
 	public static ItemStack createHead(String id, String name) {
 		var skull = new ItemStack(Material.PLAYER_HEAD);
 		var skullMeta = (SkullMeta) skull.getItemMeta();
+		Persistent.set(skullMeta, Keys.SKULL_TEXTURE_ID, id);
 		var profile = Bukkit.getServer().createPlayerProfile(UUID.randomUUID());
 		try {
 			profile.getTextures().setSkin(URI.create("https://textures.minecraft.net/texture/" + id).toURL());
@@ -42,6 +43,10 @@ public class Skulls {
 		skull.setItemMeta(skullMeta);
 
 		return skull;
+	}
+
+	public static String getTextureID(ItemStack skull) {
+		return Persistent.getString(skull.getItemMeta(), Keys.SKULL_TEXTURE_ID);
 	}
 
 	public static Skull placeTexturedHead(Location location, String id) {

@@ -17,6 +17,7 @@ import dev.cmplx.servertweaks.tweaks.Graves;
 import dev.cmplx.servertweaks.tweaks.LeashableVillagers;
 import dev.cmplx.servertweaks.tweaks.LootGenerateHook;
 import dev.cmplx.servertweaks.tweaks.MultiplayerSleep;
+import dev.cmplx.servertweaks.tweaks.NoElytra;
 import dev.cmplx.servertweaks.tweaks.PerPlayerLoot;
 import dev.cmplx.servertweaks.tweaks.QuickOpen;
 import dev.cmplx.servertweaks.tweaks.RightClickHarvest;
@@ -36,6 +37,7 @@ import dev.cmplx.servertweaks.tweaks.entities.WanderingTraderModifier;
 import dev.cmplx.servertweaks.tweaks.items.ArmoredElytra;
 import dev.cmplx.servertweaks.tweaks.items.DebugStick;
 import dev.cmplx.servertweaks.tweaks.items.GPSCompass;
+import dev.cmplx.servertweaks.tweaks.items.GrapplingHook;
 import dev.cmplx.servertweaks.tweaks.items.PictureMap;
 import dev.cmplx.servertweaks.tweaks.items.RefillableRocket;
 import dev.cmplx.servertweaks.tweaks.items.SoulboundEnchant;
@@ -117,6 +119,9 @@ public class Main extends JavaPlugin {
 		registerWhen(Config.fastLeafDecay, 		FastLeafDecay.class);
 		registerWhen(Config.mapFromPicture, 	PictureMap.class);
 		registerWhen(Config.librarianHelper, 	LibrarianHelper.class);
+
+		registerWhen(Config.noElytra, 			NoElytra.class);
+		registerWhen(Config.noElytra, 			GrapplingHook.class);
 
 		Log.info("Startup Complete");
 	}

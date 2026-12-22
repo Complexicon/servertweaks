@@ -1,6 +1,5 @@
 P1:
-- Graves Testing
-- Per Player Loot full impl
+- Per Player Loot full impl, Per Player Loot bypass: zu doppelkiste wandeln
 
 Ideen:
 - Villager Markt

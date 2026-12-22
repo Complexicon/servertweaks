@@ -1,24 +1,19 @@
 package dev.cmplx.servertweaks.tweaks;
 
-import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Map;
-
+import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.ItemStack;
 
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
-
+import dev.cmplx.servertweaks.i18n;
+import dev.cmplx.servertweaks.utils.ItemSerializer;
 import dev.cmplx.servertweaks.utils.Keys;
 import dev.cmplx.servertweaks.utils.Persistent;
 import dev.cmplx.servertweaks.utils.Skulls;
@@ -26,23 +21,15 @@ import dev.cmplx.servertweaks.utils.Util;
 
 public class Graves implements Listener {
 
-	static final NamespacedKey grave = Keys.newKey("grave");
-	static final Gson gson = new Gson();
-	static final Type itemStackArray = new TypeToken<Map<String,Object>[]>(){}.getType();
-
 	@EventHandler(priority = EventPriority.HIGHEST)
 	void onDeath(PlayerDeathEvent e) {
-		var drops = new ArrayList<ItemStack>();
-
-		for (var i : e.getDrops()) {
-			drops.add(i);
-		}
+		if (e.getDrops().size() == 0) return;
 
 		var p = e.getEntity();
-
-		if (drops.size() == 0) return;
+		var dropsJson = ItemSerializer.toJSON(e.getDrops());
 
 		e.getDrops().clear();
+
 		var nextBest = Util.findNearestFreeSpot(p.getLocation(), 10);
 		
 		if (nextBest == null) {
@@ -53,10 +40,27 @@ public class Graves implements Listener {
 			}
 		}
 
-		var skull = Skulls.placeTexturedHead(nextBest, "d5c6dc2bbf51c36cfc7714585a6a5683ef2b14d47d8ff714654a893f5da622");
-		var dropsJson = gson.toJson(drops.stream().map(i -> i.serialize()).toArray());
-		Persistent.set(skull, grave, dropsJson);
+		var skull = Skulls.placeTexturedHead(nextBest, Skulls.getTextureID(Skulls.CHEST));
+
+		var location = skull.getBlock().getLocation();
+		location.getWorld().spawn(location.add(0.5, 0.5, 0.5), ArmorStand.class, armorStand -> {
+			armorStand.setInvisible(true);
+			armorStand.setGravity(false);
+			armorStand.addScoreboardTag("servertweaks_entity");
+			armorStand.setMarker(true);
+			armorStand.setCustomNameVisible(true);
+			armorStand.setCustomName(i18n.GRAVESTONE.fmt(i18n.param("player", e.getEntity().getName())));
+		});
+
+		Persistent.set(skull, Keys.GRAVE, dropsJson);
 		skull.update(true, false);
+	}
+
+	void cleanupArmorStand(Location l) {
+		l.getWorld()
+		.getNearbyEntities(l, 1, 1, 1, e -> ((e instanceof ArmorStand as) && as.getScoreboardTags().contains("servertweaks_entity")))
+		.stream()
+		.forEach(e -> e.remove());
 	}
 
 	@EventHandler
@@ -64,16 +68,14 @@ public class Graves implements Listener {
 		if (e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
 		if (!(e.getClickedBlock().getState() instanceof org.bukkit.block.Skull skull)) return;
 
-		var contents = Persistent.getString(skull, grave);
+		var graveContentJson = Persistent.getString(skull, Keys.GRAVE);
 
-		if (contents == null) return;
+		if (graveContentJson == null) return;
 
-		Map<String,Object>[] serializedItems = gson.fromJson(contents, itemStackArray);
-
-		var items = Arrays.asList(serializedItems).stream().map(i -> ItemStack.deserialize(i)).toArray(ItemStack[]::new);
+		var graveContent = ItemSerializer.arrayFromJSON(graveContentJson);
 
 		var p = e.getPlayer();
-		var overflow = p.getInventory().addItem(items).values();
+		var overflow = p.getInventory().addItem(graveContent).values();
 		
 		if (overflow.size() > 0) {
 			var loc = skull.getBlock().getLocation();
@@ -84,6 +86,24 @@ public class Graves implements Listener {
 		
 		p.playSound(p.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1, 1);
 		skull.getBlock().setType(Material.AIR);
+		cleanupArmorStand(skull.getBlock().getLocation());
+	}
+
+	@EventHandler
+	void onBreakGrave(BlockBreakEvent e) {
+		if (!(e.getBlock().getState() instanceof org.bukkit.block.Skull skull)) return;
+		
+		e.setDropItems(false);
+
+		var graveContentJson = Persistent.getString(skull, Keys.GRAVE);
+		if (graveContentJson == null) return;
+		var graveContent = ItemSerializer.arrayFromJSON(graveContentJson);
+		var loc = skull.getBlock().getLocation();
+		for(var i : graveContent) {
+			loc.getWorld().dropItemNaturally(loc, i);
+		}
+
+		cleanupArmorStand(e.getBlock().getLocation());
 	}
 
 }

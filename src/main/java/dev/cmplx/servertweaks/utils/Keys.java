@@ -13,7 +13,6 @@ public class Keys {
 	public static final NamespacedKey
 		PARTY = newKey("party"),
 		STOP_AUTO_AFK = newKey("stop_auto_afk"),
-		PER_PLAYER_LOOT = newKey("per_player_loot"),
 		TOOL_STATS = newKey("tool_stats"),
 		CHEST_ALLOWED_PLAYERS = newKey("chest_allowed_players"),
 		CHEST_PIN = newKey("chest_pin"),
@@ -27,6 +26,9 @@ public class Keys {
 		PICTURE_MAPS = newKey("picture_maps"),
 		REFILLABLE_ROCKET = newKey("refillable_rocket"),
 		REFILLABLE_ROCKET_CHARGES = newKey("refillable_rocket_charges"),
-		SOULBOUND = newKey("soulbound")
+		SOULBOUND = newKey("soulbound"),
+		SKULL_TEXTURE_ID = newKey("skull_texture_id"),
+		GRAVE = newKey("grave"),
+		GRAPPLING_HOOK = newKey("grappling_hook")
 	;
 }
